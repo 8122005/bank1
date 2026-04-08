@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Extreme Bank</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: linear-gradient(to right, #FFDEE9, #B5FFFC);
+        }
+        .box {
+            background: white;
+            border-radius: 15px;
+            width: 350px;
+            margin: auto;
+            margin-top: 80px;
+            padding: 20px;
+            box-shadow: 0px 0px 20px gray;
+            animation: fadeIn 1s ease-in;
+        }
+        h2 { color: #333; }
+        input {
+            padding: 10px;
+            width: 80%;
+            margin: 5px;
+            border-radius: 8px;
+            border: 1px solid gray;
+        }
+        button {
+            margin: 5px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .deposit { background: #28a745; }
+        .withdraw { background: #dc3545; }
+        .check { background: #007bff; }
+        button:hover { transform: scale(1.1); opacity: 0.8; }
+        #history {
+            text-align: left;
+            max-height: 120px;
+            overflow-y: auto;
+            margin-top: 10px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+        @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+        #bankUI { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- Login Interface -->
+<div class="box" id="loginBox">
+    <h2>🔐 Login</h2>
+    <input type="text" id="username" placeholder="Enter Username"><br>
+    <input type="password" id="password" placeholder="Enter Password"><br>
+    <button onclick="login()">Login</button>
+    <p id="loginMsg"></p>
+</div>
+
+<!-- Banking Interface -->
+<div class="box" id="bankUI">
+    <h2>🏦 Extreme Bank</h2>
+    <p>Balance: ₹ <span id="balance">0</span></p>
+    <input type="number" id="amount" placeholder="Enter amount"><br>
+    <button class="deposit" onclick="deposit()">Deposit</button>
+    <button class="withdraw" onclick="withdraw()">Withdraw</button>
+    <button class="check" onclick="checkBalance()">Check Balance</button>
+    <p id="message"></p>
+    <h4>📜 Transaction History</h4>
+    <div id="history"></div>
+</div>
+
+<script>
+    // Persistent storage
+    let balance = localStorage.getItem("balance") ? Number(localStorage.getItem("balance")) : 0;
+    let history = JSON.parse(localStorage.getItem("history")) || [];
+
+    function login() {
+        let user = document.getElementById("username").value;
+        let pass = document.getElementById("password").value;
+
+        if(user === "admin" && pass === "1234") {
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("bankUI").style.display = "block";
+            updateBalance();
+            showHistory();
+        } else {
+            document.getElementById("loginMsg").innerText = "Wrong login!";
+        }
+    }
+
+    function deposit() {
+        let amt = Number(document.getElementById("amount").value);
+        if(amt > 0) {
+            balance += amt;
+            history.push("Deposited ₹" + amt);
+            saveData();
+            animateBox();
+            document.getElementById("message").innerText = "Deposited!";
+        }
+        updateBalance();
+        showHistory();
+    }
+
+    function withdraw() {
+        let amt = Number(document.getElementById("amount").value);
+        if(amt > balance) {
+            document.getElementById("message").innerText = "Insufficient!";
+        } else if(amt > 0) {
+            balance -= amt;
+            history.push("Withdrew ₹" + amt);
+            saveData();
+            animateBox();
+            document.getElementById("message").innerText = "Withdrawn!";
+        }
+        updateBalance();
+        showHistory();
+    }
+
+    function checkBalance() {
+        document.getElementById("message").innerText = "Balance: ₹" + balance;
+    }
+
+    function updateBalance() {
+        document.getElementById("balance").innerText = balance;
+    }
+
+    function saveData() {
+        localStorage.setItem("balance", balance);
+        localStorage.setItem("history", JSON.stringify(history));
+    }
+
+    function showHistory() {
+        let histDiv = document.getElementById("history");
+        histDiv.innerHTML = "";
+        history.slice().reverse().forEach(item => {
+            histDiv.innerHTML += "<p>" + item + "</p>";
+        });
+    }
+
+    function animateBox() {
+        let box = document.querySelector("#bankUI");
+        box.style.transform = "scale(1.05)";
+        setTimeout(() => { box.style.transform = "scale(1)"; }, 200);
+    }
+</script>
+
+</body>
+</html>
